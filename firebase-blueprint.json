@@ -1,0 +1,208 @@
+{
+  "entities": {
+    "UserPrefs": {
+      "title": "User Preferences",
+      "description": "Stores a signed-in user's preferred city and weather display units (no PII).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who owns these preferences.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cityId": {
+          "type": "string",
+          "description": "Active city or locality slug identifier.",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tempUnit": {
+          "type": "string",
+          "description": "Preferred temperature unit.",
+          "enum": ["C", "F"],
+          "maxLength": 1
+        },
+        "windUnit": {
+          "type": "string",
+          "description": "Preferred wind speed unit.",
+          "enum": ["kmh", "mph"],
+          "maxLength": 4
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when preferences were last updated."
+        }
+      },
+      "required": ["ownerId", "cityId", "tempUnit", "windUnit", "updatedAt"]
+    },
+    "CalendarEvent": {
+      "title": "Calendar Event",
+      "description": "A user-scheduled outdoor or travel event pinned to a day on the event calendar.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "day": {
+          "type": "integer",
+          "description": "Day of the month (1..31)."
+        },
+        "weekday": {
+          "type": "string",
+          "enum": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+          "maxLength": 3
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "time": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "enum": ["trail", "activity", "trip"],
+          "maxLength": 16
+        },
+        "thumb": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "cityId",
+        "day",
+        "weekday",
+        "title",
+        "time",
+        "location",
+        "category",
+        "thumb",
+        "createdAt"
+      ]
+    },
+    "SavedSpot": {
+      "title": "Saved Spot",
+      "description": "A bookmarked trail or outdoor activity saved by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "spotId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "distance": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "spotId", "cityId", "title", "location", "distance", "createdAt"]
+    },
+    "TravelNote": {
+      "title": "Travel Note",
+      "description": "A personal packing list or trip note saved by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "cityId", "title", "body", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrefs" },
+      "description": "Private user display preferences (city, temperature unit, wind unit)."
+    },
+    "/users/{userId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "Private user calendar events for outdoor activities and trips."
+    },
+    "/users/{userId}/savedSpots/{spotId}": {
+      "schema": { "$ref": "#/entities/SavedSpot" },
+      "description": "Private bookmarked trails and outdoor activity recommendations."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/TravelNote" },
+      "description": "Private weather and travel notes created by the user."
+    }
+  }
+}

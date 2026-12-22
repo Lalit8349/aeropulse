@@ -1,0 +1,23 @@
+export const ASSETS = {
+  heroClouds: '/src/assets/images/hero_clouds_backdrop_1797918673629.jpg',
+  earthGlobe: '/src/assets/images/earth_globe_render_1797918673807.jpg',
+  mountainLake: '/src/assets/images/nature_mountain_lake_1797918675709.jpg',
+  parkOutdoorTip: '/src/assets/images/park_outdoor_tip_1797918674763.jpg',
+  mapSatellite: '/src/assets/images/map_radar_satellite_1797918675917.jpg',
+  bhopal: {
+    upperLake: '/src/assets/images/bhopal/upper_lake_vip.jpg',
+    boatClub: '/src/assets/images/bhopal/boat_club.jpg',
+    vanViharLake: '/src/assets/images/bhopal/van_vihar.jpg',
+    vanViharPark: '/src/assets/images/bhopal/van_vihar_park.jpg',
+    manuabhanTekri: '/src/assets/images/bhopal/manuabhan_tekri.jpg',
+    sairSapata: '/src/assets/images/bhopal/sair_sapata.jpg',
+    lowerLake: '/src/assets/images/bhopal/lower_lake.jpg',
+    bharatBhavan: '/src/assets/images/bhopal/bharat_bhavan.jpg',
+    birlaMandir: '/src/assets/images/bhopal/birla_mandir.jpg',
+    tribalMuseum: '/src/assets/images/bhopal/tribal_museum.jpg',
+    bhimbetka: '/src/assets/images/bhopal/bhimbetka.jpg',
+    bhojpurTemple: '/src/assets/images/bhopal/bhojpur_temple.jpg',
+    sanchiStupa: '/src/assets/images/bhopal/sanchi_stupa.jpg',
+    kolarDam: '/src/assets/images/bhopal/kolar_dam.jpg',
+  },
+} as const;

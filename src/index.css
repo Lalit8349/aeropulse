@@ -1,0 +1,733 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  /* Midnight Obsidian · Celestial Glass & Solar Amber Palette */
+  --color-obsidian: #0B0F17;
+  --color-obsidian-card: #121826;
+  --color-obsidian-elevated: #1A2233;
+  --color-obsidian-hover: #242F46;
+  --color-obsidian-line: rgba(255, 255, 255, 0.14);
+
+  /* Signature Accents */
+  --color-butter: #FACC15;
+  --color-butter-hover: #FDE047;
+  --color-sky-accent: #38BDF8;
+  --color-indigo-accent: #818CF8;
+
+  /* High-Contrast Ink Hierarchy */
+  --color-ink: #F8FAFC;
+  --color-ink-muted: #CBD5E1;
+  --color-ink-dim: #94A3B8;
+
+  /* Official CPCB NAQI Semantic Colors (6 clearly distinct hues) */
+  --color-aqi-good: #34D399;
+  --color-aqi-satisfactory: #A3E635;
+  --color-aqi-moderate: #FACC15;
+  --color-aqi-poor: #FB923C;
+  --color-aqi-unhealthy: #F87171;
+  --color-aqi-hazardous: #C084FC;
+
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", "Instrument Sans", sans-serif;
+  --font-headline: "Plus Jakarta Sans", "Instrument Sans", sans-serif;
+  --font-title: "Instrument Sans", sans-serif;
+  --font-body: "Instrument Sans", sans-serif;
+  --font-label: "Instrument Sans", sans-serif;
+  --font-mono: "Spline Sans Mono", monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: #0B0F17;
+    color: #F8FAFC;
+    font-family: var(--font-body);
+    scrollbar-color: rgba(148, 163, 184, 0.38) transparent;
+    scrollbar-width: thin;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #0B0F17;
+    color: #F8FAFC;
+  }
+
+  /* Sleek dark custom scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.3);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(203, 213, 225, 0.5);
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #FACC15;
+    outline-offset: 2px;
+  }
+
+  select option {
+    background-color: #111827;
+    color: #F8FAFC;
+  }
+}
+
+/* =========================================================
+   Smoked Atmospheric Liquid Glass Material System
+   Deep slate-indigo translucent tint ensures crisp WCAG AA+
+   readability over bright clouds, while preserving curved
+   specular edge highlights and optical depth.
+   ========================================================= */
+
+@layer components {
+  .fluid-glass-panel {
+    position: relative;
+    background: linear-gradient(
+      152deg,
+      rgba(22, 30, 48, 0.66) 0%,
+      rgba(13, 19, 32, 0.58) 52%,
+      rgba(17, 24, 40, 0.68) 100%
+    );
+    backdrop-filter: blur(24px) saturate(165%);
+    -webkit-backdrop-filter: blur(24px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-top-color: rgba(255, 255, 255, 0.32);
+    border-left-color: rgba(255, 255, 255, 0.22);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+      0 24px 48px -16px rgba(2, 6, 18, 0.72),
+      0 8px 20px -10px rgba(56, 189, 248, 0.12);
+    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      border-color 220ms ease,
+      box-shadow 220ms ease;
+  }
+
+  .fluid-glass-panel:hover {
+    border-top-color: rgba(255, 255, 255, 0.42);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.32),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+      0 28px 56px -16px rgba(2, 6, 18, 0.78),
+      0 10px 24px -10px rgba(56, 189, 248, 0.18);
+  }
+
+  .fluid-glass-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        132deg,
+        rgba(255, 255, 255, 0.11) 0%,
+        rgba(255, 255, 255, 0.02) 28%,
+        transparent 56%,
+        rgba(125, 211, 252, 0.05) 100%
+      ),
+      radial-gradient(60% 24% at 22% 0%, rgba(255, 255, 255, 0.16), transparent 72%);
+  }
+
+  .fluid-glass-inset {
+    background: linear-gradient(
+      155deg,
+      rgba(15, 23, 38, 0.62) 0%,
+      rgba(10, 15, 27, 0.56) 100%
+    );
+    backdrop-filter: blur(14px) saturate(145%);
+    -webkit-backdrop-filter: blur(14px) saturate(145%);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-top-color: rgba(255, 255, 255, 0.22);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 8px 20px -10px rgba(0, 0, 0, 0.45);
+  }
+
+  .fluid-glass-pill {
+    background: linear-gradient(
+      165deg,
+      rgba(30, 41, 63, 0.72) 0%,
+      rgba(15, 22, 36, 0.68) 100%
+    );
+    backdrop-filter: blur(18px) saturate(155%);
+    -webkit-backdrop-filter: blur(18px) saturate(155%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 8px 20px -8px rgba(0, 0, 0, 0.5);
+    transition: transform 180ms cubic-bezier(0.2, 0, 0, 1),
+      background 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .fluid-glass-pill:hover {
+    background: linear-gradient(
+      165deg,
+      rgba(44, 58, 86, 0.82) 0%,
+      rgba(22, 32, 52, 0.78) 100%
+    );
+    border-color: rgba(255, 255, 255, 0.34);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      0 12px 26px -10px rgba(0, 0, 0, 0.6);
+  }
+
+  .fluid-glass-pearl {
+    background: linear-gradient(
+      165deg,
+      rgba(248, 250, 252, 0.98) 0%,
+      rgba(226, 232, 240, 0.92) 100%
+    );
+    color: #0F172A;
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 1),
+      inset 0 -2px 4px rgba(148, 163, 184, 0.28),
+      0 12px 26px -8px rgba(2, 6, 23, 0.55);
+  }
+
+  .fluid-glass-butter {
+    background: linear-gradient(
+      155deg,
+      #FDE047 0%,
+      #FACC15 58%,
+      #EAB308 100%
+    );
+    color: #0F172A;
+    border: 1px solid rgba(254, 240, 138, 0.85);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.65),
+      inset 0 -2px 4px rgba(161, 98, 7, 0.25),
+      0 10px 24px -8px rgba(250, 204, 21, 0.42);
+    transition: transform 180ms cubic-bezier(0.2, 0, 0, 1),
+      filter 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .fluid-glass-butter:hover {
+    filter: brightness(1.06);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.8),
+      inset 0 -2px 4px rgba(161, 98, 7, 0.3),
+      0 14px 30px -6px rgba(250, 204, 21, 0.56);
+  }
+
+  /* High-contrast smoked semantic NAQI badges */
+  .naqi-badge-good {
+    background: rgba(6, 78, 59, 0.78);
+    color: #A7F3D0;
+    border: 1px solid rgba(52, 211, 153, 0.55);
+    box-shadow: 0 4px 12px -4px rgba(16, 185, 129, 0.35);
+  }
+
+  .naqi-badge-satisfactory {
+    background: rgba(54, 83, 20, 0.8);
+    color: #D9F99D;
+    border: 1px solid rgba(163, 230, 53, 0.55);
+    box-shadow: 0 4px 12px -4px rgba(132, 204, 22, 0.35);
+  }
+
+  .naqi-badge-moderate {
+    background: rgba(113, 63, 18, 0.82);
+    color: #FEF08A;
+    border: 1px solid rgba(250, 204, 21, 0.6);
+    box-shadow: 0 4px 12px -4px rgba(234, 179, 8, 0.35);
+  }
+
+  .naqi-badge-poor {
+    background: rgba(124, 45, 18, 0.84);
+    color: #FED7AA;
+    border: 1px solid rgba(251, 146, 60, 0.62);
+    box-shadow: 0 4px 12px -4px rgba(249, 115, 22, 0.38);
+  }
+
+  .naqi-badge-very-poor {
+    background: rgba(127, 29, 29, 0.84);
+    color: #FECACA;
+    border: 1px solid rgba(248, 113, 113, 0.65);
+    box-shadow: 0 4px 12px -4px rgba(239, 68, 68, 0.4);
+  }
+
+  .naqi-badge-severe {
+    background: rgba(88, 28, 135, 0.86);
+    color: #E9D5FF;
+    border: 1px solid rgba(192, 132, 252, 0.65);
+    box-shadow: 0 4px 12px -4px rgba(168, 85, 247, 0.42);
+  }
+
+  /* Legacy alias classes kept safe */
+  .fluid-glass-mint {
+    background: rgba(6, 78, 59, 0.78);
+    color: #A7F3D0;
+    border: 1px solid rgba(52, 211, 153, 0.55);
+  }
+
+  .fluid-glass-violet {
+    background: rgba(88, 28, 135, 0.86);
+    color: #E9D5FF;
+    border: 1px solid rgba(192, 132, 252, 0.65);
+  }
+
+  .fluid-glass-dock {
+    background: linear-gradient(
+      165deg,
+      rgba(17, 24, 39, 0.82) 0%,
+      rgba(10, 14, 24, 0.88) 100%
+    );
+    backdrop-filter: blur(28px) saturate(175%);
+    -webkit-backdrop-filter: blur(28px) saturate(175%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-top-color: rgba(255, 255, 255, 0.28);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 22px 52px -10px rgba(0, 0, 0, 0.8);
+  }
+
+  .fluid-glass-input {
+    background: linear-gradient(
+      160deg,
+      rgba(15, 23, 38, 0.78) 0%,
+      rgba(10, 15, 27, 0.74) 100%
+    );
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 12px 28px -10px rgba(0, 0, 0, 0.6);
+  }
+
+  .fluid-glass-menu {
+    background: rgba(11, 16, 26, 0.96);
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 24px 60px -12px rgba(0, 0, 0, 0.85);
+  }
+
+  /* Custom sleek pill toggle switch */
+  .aero-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 44px;
+    height: 24px;
+    border-radius: 9999px;
+    background: rgba(51, 65, 85, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    cursor: pointer;
+    transition: background 180ms ease, border-color 180ms ease;
+    flex-shrink: 0;
+  }
+
+  .aero-toggle[aria-checked="true"] {
+    background: #FACC15;
+    border-color: #FEF08A;
+  }
+
+  .aero-toggle::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: #F8FAFC;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), background 180ms ease;
+  }
+
+  .aero-toggle[aria-checked="true"]::after {
+    transform: translateX(20px);
+    background: #0F172A;
+  }
+
+  /* Smoked crystal-aqua rounded squircle weather glass box */
+  .crystal-glass-box {
+    position: relative;
+    background: linear-gradient(
+      152deg,
+      rgba(30, 64, 102, 0.72) 0%,
+      rgba(17, 36, 62, 0.68) 52%,
+      rgba(14, 27, 48, 0.78) 100%
+    );
+    backdrop-filter: blur(26px) saturate(165%);
+    -webkit-backdrop-filter: blur(26px) saturate(165%);
+    border: 1.5px solid rgba(125, 211, 252, 0.36);
+    box-shadow:
+      inset 0 2px 3px rgba(224, 242, 254, 0.32),
+      inset 0 -3px 6px rgba(8, 22, 42, 0.48),
+      0 26px 52px -18px rgba(2, 6, 18, 0.75);
+  }
+
+  .crystal-glass-box::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        135deg,
+        rgba(224, 242, 254, 0.16) 0%,
+        transparent 44%,
+        rgba(56, 189, 248, 0.12) 100%
+      );
+  }
+
+  .crystal-glass-tile {
+    position: relative;
+    background: linear-gradient(
+      152deg,
+      rgba(22, 30, 48, 0.68) 0%,
+      rgba(13, 19, 32, 0.6) 52%,
+      rgba(17, 24, 40, 0.7) 100%
+    );
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-top-color: rgba(255, 255, 255, 0.32);
+    border-left-color: rgba(255, 255, 255, 0.22);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+      0 22px 44px -16px rgba(2, 6, 18, 0.7);
+    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      border-color 220ms ease,
+      box-shadow 220ms ease;
+  }
+
+  .crystal-glass-tile:hover {
+    border-top-color: rgba(255, 255, 255, 0.42);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+      0 26px 52px -16px rgba(2, 6, 18, 0.78);
+  }
+
+  .crystal-glass-tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        132deg,
+        rgba(255, 255, 255, 0.1) 0%,
+        rgba(255, 255, 255, 0.02) 28%,
+        transparent 56%,
+        rgba(125, 211, 252, 0.05) 100%
+      );
+  }
+
+  /* Realistic 3D glass water droplet */
+  .glass-droplet {
+    position: absolute;
+    border-radius: 54% 46% 52% 48% / 58% 54% 46% 42%;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.34) 18%, transparent 40%),
+      radial-gradient(circle at 68% 78%, rgba(125, 211, 252, 0.55) 0%, transparent 44%),
+      linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(14, 58, 98, 0.38) 100%);
+    border: 0.75px solid rgba(255, 255, 255, 0.42);
+    box-shadow:
+      inset 0 1px 1.5px rgba(255, 255, 255, 0.75),
+      inset -1px -1.5px 2px rgba(8, 28, 52, 0.52),
+      2px 4px 7px rgba(2, 6, 18, 0.5);
+  }
+
+  /* Unified 3D smoked liquid glass squircle slab (Weather hero) */
+  .liquid-slab-3d {
+    background:
+      radial-gradient(88% 72% at 62% 18%, rgba(125, 211, 252, 0.16) 0%, transparent 62%),
+      radial-gradient(74% 62% at 24% 88%, rgba(99, 102, 241, 0.12) 0%, transparent 60%),
+      linear-gradient(
+        152deg,
+        rgba(24, 46, 78, 0.74) 0%,
+        rgba(14, 24, 44, 0.68) 52%,
+        rgba(12, 20, 36, 0.78) 100%
+      );
+    backdrop-filter: blur(24px) saturate(175%);
+    -webkit-backdrop-filter: blur(24px) saturate(175%);
+    border: 1px solid rgba(186, 230, 253, 0.28);
+    border-top-color: rgba(224, 242, 254, 0.48);
+    border-left-color: rgba(186, 230, 253, 0.34);
+    box-shadow:
+      inset 0 2px 3px rgba(224, 242, 254, 0.32),
+      inset 0 -3px 8px rgba(4, 10, 22, 0.46),
+      0 5px 0 -1px rgba(125, 211, 252, 0.08),
+      -10px 26px 50px -14px rgba(0, 0, 0, 0.72),
+      0 10px 26px -10px rgba(56, 189, 248, 0.2);
+    will-change: transform;
+  }
+
+  .liquid-slab-3d::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(46% 32% at 88% 8%, rgba(255, 255, 255, 0.2) 0%, transparent 72%),
+      radial-gradient(44% 28% at 14% 94%, rgba(125, 211, 252, 0.14) 0%, transparent 68%),
+      linear-gradient(
+        132deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        transparent 38%,
+        transparent 66%,
+        rgba(125, 211, 252, 0.1) 100%
+      );
+  }
+
+  .liquid-slab-3d::after {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border-radius: calc(clamp(54px, 12vw, 76px) - 9px);
+    pointer-events: none;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+      inset 0 1px 2px rgba(255, 255, 255, 0.14),
+      inset 0 -2px 5px rgba(2, 6, 18, 0.28);
+  }
+
+  .liquid-slab-back-edge {
+    background: linear-gradient(
+      195deg,
+      rgba(125, 211, 252, 0.14) 0%,
+      rgba(15, 23, 42, 0.08) 100%
+    );
+    border: 1px solid rgba(186, 230, 253, 0.16);
+    box-shadow: -8px 26px 50px -16px rgba(0, 0, 0, 0.72);
+  }
+
+  .liquid-slab-night {
+    background:
+      radial-gradient(88% 72% at 62% 18%, rgba(129, 140, 248, 0.22) 0%, transparent 62%),
+      linear-gradient(
+        152deg,
+        rgba(24, 30, 62, 0.78) 0%,
+        rgba(12, 16, 36, 0.76) 52%,
+        rgba(10, 12, 26, 0.84) 100%
+      );
+    border-color: rgba(165, 180, 252, 0.34);
+  }
+
+  .liquid-slab-rain {
+    background:
+      radial-gradient(88% 72% at 62% 18%, rgba(56, 189, 248, 0.2) 0%, transparent 62%),
+      linear-gradient(
+        152deg,
+        rgba(18, 42, 66, 0.78) 0%,
+        rgba(11, 26, 44, 0.76) 52%,
+        rgba(10, 18, 30, 0.84) 100%
+      );
+    border-color: rgba(125, 211, 252, 0.32);
+  }
+
+  .liquid-slab-sunny {
+    background:
+      radial-gradient(88% 72% at 72% 18%, rgba(250, 204, 21, 0.18) 0%, transparent 58%),
+      radial-gradient(70% 60% at 22% 85%, rgba(56, 189, 248, 0.12) 0%, transparent 62%),
+      linear-gradient(
+        152deg,
+        rgba(38, 46, 70, 0.74) 0%,
+        rgba(18, 25, 42, 0.72) 52%,
+        rgba(12, 18, 32, 0.8) 100%
+      );
+    border-color: rgba(254, 240, 138, 0.32);
+  }
+}
+
+/* =========================================================
+   Live Dynamic Sky & Particle Animations
+   ========================================================= */
+
+@keyframes sky-drift {
+  0% {
+    transform: scale(1.08) translate3d(-1.5%, -0.8%, 0);
+  }
+  50% {
+    transform: scale(1.16) translate3d(1.8%, 1.2%, 0);
+  }
+  100% {
+    transform: scale(1.08) translate3d(-1.5%, -0.8%, 0);
+  }
+}
+
+@keyframes light-shaft-sweep {
+  0% {
+    transform: translate3d(-8%, -4%, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(8%, 4%, 0) rotate(2deg);
+  }
+  100% {
+    transform: translate3d(-8%, -4%, 0) rotate(0deg);
+  }
+}
+
+@keyframes orb-float-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(90px, 60px, 0) scale(1.14);
+  }
+}
+
+@keyframes orb-float-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.06);
+  }
+  50% {
+    transform: translate3d(-100px, -50px, 0) scale(0.95);
+  }
+}
+
+@keyframes orb-float-c {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(65px, -75px, 0) scale(1.16);
+  }
+}
+
+.live-sky-drift {
+  animation: sky-drift 38s ease-in-out infinite;
+  will-change: transform;
+}
+
+.live-light-shaft {
+  animation: light-shaft-sweep 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.live-orb-a {
+  animation: orb-float-a 19s ease-in-out infinite;
+  will-change: transform;
+}
+
+.live-orb-b {
+  animation: orb-float-b 24s ease-in-out infinite;
+  will-change: transform;
+}
+
+.live-orb-c {
+  animation: orb-float-c 28s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-view-enter {
+  animation: view-enter 220ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+/* Sleek dark-themed Leaflet tiles, popups & controls */
+.leaflet-container {
+  background-color: #0B0F17;
+  font-family: var(--font-body);
+}
+
+.aeropulse-map-tiles {
+  filter: invert(92%) hue-rotate(185deg) saturate(0.55) brightness(0.92) contrast(1.06);
+}
+
+.aeropulse-map-tiles-tint {
+  filter: invert(88%) hue-rotate(180deg) saturate(0.95) brightness(0.9) contrast(1.05);
+}
+
+.leaflet-control-attribution {
+  background: rgba(11, 16, 26, 0.88) !important;
+  backdrop-filter: blur(10px);
+  color: rgba(226, 232, 240, 0.78) !important;
+  font-size: 10px !important;
+  line-height: 1.4 !important;
+  padding: 2px 10px !important;
+  max-width: 100%;
+  white-space: normal !important;
+  border-top-left-radius: 8px;
+}
+
+.leaflet-control-attribution a {
+  color: #FACC15 !important;
+}
+
+.leaflet-control-zoom a {
+  background-color: rgba(15, 23, 42, 0.88) !important;
+  backdrop-filter: blur(14px);
+  color: #F8FAFC !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: rgba(30, 41, 59, 0.96) !important;
+  color: #FACC15 !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: rgba(15, 23, 38, 0.95) !important;
+  color: #F8FAFC !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 14px !important;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65) !important;
+}
+
+.leaflet-popup-tip {
+  background: rgba(15, 23, 38, 0.95) !important;
+}
+
+.leaflet-popup-close-button {
+  color: #CBD5E1 !important;
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}

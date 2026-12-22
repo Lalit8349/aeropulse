@@ -1,0 +1,6 @@
+{
+  "name": "AeroPulse",
+  "description": "Weather and air quality web app with live regional telemetry, hourly forecasts, pollutant breakdowns, and an interactive sensor map.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

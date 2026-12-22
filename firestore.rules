@@ -1,0 +1,169 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core identity and validation primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCityId(cityId) {
+      return isValidId(cityId) && cityId.size() <= 80;
+    }
+
+    function isValidUserPrefs(data) {
+      return data.keys().hasAll(['ownerId', 'cityId', 'tempUnit', 'windUnit', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'cityId', 'tempUnit', 'windUnit', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidCityId(data.cityId)
+        && data.tempUnit is string && data.tempUnit in ['C', 'F']
+        && data.windUnit is string && data.windUnit in ['kmh', 'mph']
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCalendarEvent(data) {
+      return data.keys().hasAll(['ownerId', 'cityId', 'day', 'weekday', 'title', 'time', 'location', 'category', 'thumb', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'cityId', 'day', 'weekday', 'title', 'time', 'location', 'category', 'thumb', 'createdAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidCityId(data.cityId)
+        && data.day is int && data.day >= 1 && data.day <= 31
+        && data.weekday is string && data.weekday in ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.time is string && data.time.size() >= 1 && data.time.size() <= 24
+        && data.location is string && data.location.size() >= 1 && data.location.size() <= 100
+        && data.category is string && data.category in ['trail', 'activity', 'trip']
+        && data.thumb is string && data.thumb.size() >= 1 && data.thumb.size() <= 250
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSavedSpot(data) {
+      return data.keys().hasAll(['ownerId', 'spotId', 'cityId', 'title', 'location', 'distance', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'spotId', 'cityId', 'title', 'location', 'distance', 'createdAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.spotId) && data.spotId.size() <= 64
+        && isValidCityId(data.cityId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.location is string && data.location.size() >= 1 && data.location.size() <= 120
+        && data.distance is string && data.distance.size() >= 1 && data.distance.size() <= 24
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTravelNote(data) {
+      return data.keys().hasAll(['ownerId', 'cityId', 'title', 'body', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'cityId', 'title', 'body', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidCityId(data.cityId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.body is string && data.body.size() <= 2000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // User preferences (no PII stored)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isVerified()
+        && isValidId(userId)
+        && isValidUserPrefs(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isVerified()
+        && isValidId(userId)
+        && isValidUserPrefs(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['cityId', 'tempUnit', 'windUnit', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Scheduled calendar events
+      match /events/{eventId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(eventId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isVerified()
+          && isValidId(userId)
+          && isValidId(eventId)
+          && isValidCalendarEvent(incoming())
+          && incoming().createdAt == request.time;
+        allow update: if isOwner(userId)
+          && isVerified()
+          && isValidId(userId)
+          && isValidId(eventId)
+          && isValidCalendarEvent(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'day', 'weekday', 'time', 'location', 'category', 'thumb']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(eventId) && existing().ownerId == request.auth.uid;
+      }
+
+      // Saved trail & activity bookmarks
+      match /savedSpots/{spotId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(spotId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isVerified()
+          && isValidId(userId)
+          && isValidId(spotId)
+          && isValidSavedSpot(incoming())
+          && incoming().spotId == spotId
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(spotId) && existing().ownerId == request.auth.uid;
+      }
+
+      // Personal weather & travel notes
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(noteId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isVerified()
+          && isValidId(userId)
+          && isValidId(noteId)
+          && isValidTravelNote(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isVerified()
+          && isValidId(userId)
+          && isValidId(noteId)
+          && isValidTravelNote(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'cityId', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(noteId) && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}
